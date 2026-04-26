@@ -98,7 +98,7 @@ async function fetchWeatherData(city) {
                     <p>L: ${weatherData.daily.temperature_2m_min[i]}°</p>
                 </div>
             `;
-            $('#forecast-container').append(cardHtml); [cite: 699, 770]
+            $('#forecast-container').append(cardHtml);
         }
 
         clearTimeout(timeoutId); // Clear timeout since we succeeded
