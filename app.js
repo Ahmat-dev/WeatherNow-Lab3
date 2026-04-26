@@ -1,4 +1,4 @@
-// Weathercode lookup table [cite: 831]
+// Weathercode lookup table
 const weatherCodes = {
     0: { desc: "Clear sky", icon: "☀️" },
     1: { desc: "Mainly clear", icon: "🌤️" },
@@ -13,17 +13,17 @@ const weatherCodes = {
 
 let debounceTimer;
 
-// Handle the click event using jQuery [cite: 424, 479]
+// Handle the click event using jQuery
 $('#searchBtn').click(function() {
     const city = $('#cityInput').val().trim();
 
-    // Task 4: Validation - fewer than 2 characters [cite: 845]
+    // Task 4: Validation - fewer than 2 characters
     if (city.length < 2) {
         $('#error-message').text("Please enter at least 2 characters.");
         return;
     }
 
-    // Task 4: Debounce [cite: 846]
+    // Task 4: Debounce
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
         $('#error-message').text(""); // Clear errors
@@ -31,7 +31,7 @@ $('#searchBtn').click(function() {
     }, 500);
 });
 
-// The main Fetch API function using async/await [cite: 277]
+// The main Fetch API function using async/await
 async function fetchWeatherData(city) {
     // Turn ON skeleton loaders
     $('#current-weather').addClass('skeleton');
@@ -45,15 +45,15 @@ async function fetchWeatherData(city) {
     const timeoutId = setTimeout(() => controller.abort(), 10000);
 
     try {
-        // 1. Geocoding API [cite: 824]
+        // 1. Geocoding API
         const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`;
         const geoResponse = await fetch(geoUrl, { signal: controller.signal });
 
-        if (!geoResponse.ok) throw new Error(`HTTP Error! Status: ${geoResponse.status}`); [cite: 284, 844]
+        if (!geoResponse.ok) throw new Error(`HTTP Error! Status: ${geoResponse.status}`);
 
-        const geoData = await geoResponse.json(); [cite: 287]
+        const geoData = await geoResponse.json();
 
-        // Task 2: No city found error [cite: 825]
+        // Task 2: No city found error
         if (!geoData.results || geoData.results.length === 0) {
             $('#error-message').text("City not found. Please try again.");
             $('#current-weather').removeClass('skeleton');
@@ -65,7 +65,7 @@ async function fetchWeatherData(city) {
         const resolvedCityName = geoData.results[0].name;
         const timezone = geoData.results[0].timezone;
 
-        // 2. Weather API [cite: 826]
+        // 2. Weather API
         const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=temperature_2m,relativehumidity_2m,windspeed_10m&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto`;
         const weatherResponse = await fetch(weatherUrl, { signal: controller.signal });
 
@@ -73,7 +73,7 @@ async function fetchWeatherData(city) {
 
         const weatherData = await weatherResponse.json();
 
-        // 3. Update UI & Remove Skeletons [cite: 828]
+        // 3. Update UI & Remove Skeletons
         $('#current-weather').removeClass('skeleton');
         $('#cityName').text(resolvedCityName);
         $('#currentTemp').text(weatherData.current_weather.temperature);
@@ -103,7 +103,7 @@ async function fetchWeatherData(city) {
 
         clearTimeout(timeoutId); // Clear timeout since we succeeded
 
-        // 4. Task 3: jQuery AJAX for Time [cite: 835-838]
+        // 4. Task 3: jQuery AJAX for Time
         fetchLocalTime(timezone);
 
     } catch (error) {
@@ -118,16 +118,16 @@ async function fetchWeatherData(city) {
     }
 }
 
-// jQuery AJAX Method [cite: 838]
+// jQuery AJAX Method
 function fetchLocalTime(timezoneString) {
     if (!timezoneString) {
-        $('#localTime').text(new Date().toLocaleTimeString()); // Fallback [cite: 838]
+        $('#localTime').text(new Date().toLocaleTimeString()); // Fallback
         return;
     }
 
     const timeUrl = `https://worldtimeapi.org/api/timezone/${timezoneString}`;
 
-    // Using jQuery's chained methods [cite: 838]
+    // Using jQuery's chained methods
     $.getJSON(timeUrl)
         .done(function(data) {
             // Extract just the time portion from the datetime string
@@ -138,6 +138,6 @@ function fetchLocalTime(timezoneString) {
             $('#localTime').text(new Date().toLocaleTimeString()); // Fallback on failure
         })
         .always(function() {
-            console.log("Time API request completed at: " + new Date().toISOString()); [cite: 838]
+            console.log("Time API request completed at: " + new Date().toISOString());
         });
 }
